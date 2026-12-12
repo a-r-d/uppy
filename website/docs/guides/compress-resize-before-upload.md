@@ -383,3 +383,17 @@ If you want Uppyâ€™s upload pipeline together with `browser-image-compression`â€
 Web Worker or `maxSizeMB` behavior, call `browser-image-compression` inside a
 custom `uppy.addPreProcessor(...)` function instead of installing
 `@uppy/compressor`.
+
+## Why does Uppy reject a photo before compression?
+
+For local files, set [`restrictions.maxFileSize`](/docs/uppy/#restrictions)
+to the largest input you can process. Uppy checks it in `addFile`, before
+your preprocessor runs. A 100 KB input limit would reject a 232 KB photo
+even if it could shrink to 88 KB. Check the encoded size before upload
+and enforce the output limit on your server.
+
+If a custom preprocessor replaces a JPEG with `uppy.setFileState`,
+update `data`, `size` and `progress.bytesTotal` together. `uppy.retryUpload`
+runs preprocessors again. This
+[PureJsImage example](https://purejsimage.com/compress-image-before-upload/#uppy)
+uses a `WeakSet` to recognize the replacement file and skip a second encode.
